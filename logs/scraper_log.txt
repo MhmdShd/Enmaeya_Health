@@ -26,3 +26,58 @@
 2026-12-30 11:18:51 | REVIEW         | review finished - 18 of 18 new publications decided
 2026-12-30 11:19:23 | Who            | PDF download of 9: 9 saved
 2026-12-30 11:19:23 | PDFs           | download finished - 9 saved
+2026-12-30 11:42:58 | RUN            | run started - 15 sources, 4 at a time
+2026-12-30 11:42:58 | Reliefweb      | started
+2026-12-30 11:42:58 | Who            | started
+2026-12-30 11:42:58 | Oecd           | started
+2026-12-30 11:42:58 | Worldbank      | started
+2026-12-30 11:43:03 | Who            | 200 found, 0 new links collected
+2026-12-30 11:43:03 | Unescwa        | started
+2026-12-30 11:43:03 | Who            | scraper finished in 0.1 min -> Who.xlsx
+2026-12-30 11:43:08 | Unescwa        | 199 found, 0 new links collected
+2026-12-30 11:43:08 | Undp           | started
+2026-12-30 11:43:08 | Unescwa        | scraper finished in 0.1 min -> Unescwa.xlsx
+2026-12-30 11:43:26 | Worldbank      | 200 found, 0 new links collected
+2026-12-30 11:43:26 | Iom            | started
+2026-12-30 11:43:26 | Worldbank      | scraper finished in 0.5 min -> Worldbank.xlsx
+2026-12-30 11:43:51 | Undp           | 27 found, 1 new links collected
+2026-12-30 11:43:51 | Wef            | started
+2026-12-30 11:43:51 | Undp           | scraper finished in 0.7 min -> Undp.xlsx
+2026-12-30 11:44:12 | Iom            | 0 found, 0 new links collected
+2026-12-30 11:44:12 | Iom            | scraper finished in 0.8 min -> nothing saved
+2026-12-30 11:44:12 | Hrw            | started
+2026-12-30 11:44:14 | Hrw            | 0 found, 0 new links collected
+2026-12-30 11:44:14 | Rescue         | started
+2026-12-30 11:44:14 | Hrw            | scraper finished in 0.0 min -> nothing saved
+2026-12-30 11:44:25 | Wef            | 120 found, 86 new links collected
+2026-12-30 11:44:25 | Emphnet        | started
+2026-12-30 11:44:25 | Wef            | scraper finished in 0.6 min -> Wef.xlsx
+2026-12-30 11:47:10 | Emphnet        | 44 found, 14 new links collected
+2026-12-30 11:47:10 | Caritas        | started
+2026-12-30 11:47:10 | Emphnet        | scraper finished in 2.8 min -> Emphnet.xlsx
+2026-12-30 11:47:32 | Caritas        | 0 found, 0 new links collected
+2026-12-30 11:47:32 | Caritas        | scraper finished in 0.4 min -> nothing saved
+2026-12-30 11:47:32 | Amel           | started
+2026-12-30 11:47:40 | Amel           | 31 found, 15 new links collected
+2026-12-30 11:47:40 | Arabbarometer  | started
+2026-12-30 11:47:40 | Amel           | scraper finished in 0.1 min -> Amel.xlsx
+2026-12-30 11:47:49 | Arabbarometer  | 16 found, 3 new links collected
+2026-12-30 11:47:49 | Savethechildren | started
+2026-12-30 11:47:49 | Arabbarometer  | scraper finished in 0.1 min -> Arabbarometer.xlsx
+2026-12-30 11:47:59 | Savethechildren | 3 found, 3 new links collected
+2026-12-30 11:47:59 | Savethechildren | scraper finished in 0.2 min -> Savethechildren.xlsx
+2026-12-30 11:51:45 | Rescue         | 270 found, 96 new links collected
+2026-12-30 11:51:45 | Rescue         | scraper finished in 7.5 min -> Rescue.xlsx
+2026-12-30 12:06:29 | Oecd           | 40 found, 12 new links collected
+2026-12-30 12:06:29 | Oecd           | scraper finished in 23.5 min -> Oecd.xlsx
+2026-12-30 12:11:52 | Reliefweb      | 5986 found, 5986 new links collected
+2026-12-30 12:11:52 | Reliefweb      | scraper finished in 28.9 min -> Reliefweb.xlsx
+2026-12-30 12:11:52 | RUN            | run finished - 7136 found, 6216 new links collected
+2026-12-30 12:17:33 | Reliefweb      | reviewed 2186 of 2186: 1905 EXCLUDE, 210 CHECK, 30 KEEP, 18 MOVE TO ENVIRONMENT, 17 MOVE TO ECONOMICS, 6 MOVE TO EDUCATION
+2026-12-30 12:17:35 | Oecd           | reviewed 2 of 2: 2 KEEP
+2026-12-30 12:17:41 | Wef            | reviewed 10 of 10: 5 CHECK, 4 MOVE TO ECONOMICS, 1 MOVE TO ENVIRONMENT
+2026-12-30 12:17:43 | Rescue         | reviewed 1 of 1: 1 CHECK
+2026-12-30 12:17:46 | Emphnet        | reviewed 4 of 4: 3 EXCLUDE, 1 CHECK
+2026-12-30 12:17:54 | Amel           | reviewed 13 of 13: 8 CHECK, 5 EXCLUDE
+2026-12-30 12:17:57 | Savethechildren | reviewed 3 of 3: 3 EXCLUDE
+2026-12-30 12:17:57 | REVIEW         | review finished - 2219 of 2219 new publications decided
