@@ -24,3 +24,5 @@
 2026-12-30 11:18:48 | Who            | reviewed 16 of 16: 9 KEEP, 4 CHECK, 3 EXCLUDE
 2026-12-30 11:18:51 | Unescwa        | reviewed 2 of 2: 1 MOVE TO ECONOMICS, 1 EXCLUDE
 2026-12-30 11:18:51 | REVIEW         | review finished - 18 of 18 new publications decided
+2026-12-30 11:19:23 | Who            | PDF download of 9: 9 saved
+2026-12-30 11:19:23 | PDFs           | download finished - 9 saved
