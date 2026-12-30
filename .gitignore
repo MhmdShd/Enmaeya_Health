@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+~$*
+~tmp_*
+*_UNSAVED_*.xlsx
+old_scripts/
+
+*_pdfs/
+*.pdf
+pdf_downloaders/*/
+emphanet_reports/
+all_links_debug.csv

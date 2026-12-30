@@ -1,0 +1,36 @@
+{
+    "operational": [
+        "Reliefweb",
+        "Who",
+        "Oecd",
+        "Worldbank",
+        "Unescwa",
+        "Undp",
+        "Iom",
+        "Wef",
+        "Hrw",
+        "Rescue",
+        "Emphnet",
+        "Caritas",
+        "Amel",
+        "Arabbarometer",
+        "Savethechildren"
+    ],
+    "min_year": 2020,
+    "parallel_sites": 4,
+    "headless": false,
+    "params": {
+        "Oecd": {"min_year": 2017},
+        "Worldbank": {"min_year": 2015},
+        "Unescwa": {"min_year": 2015},
+        "Emphnet": {"min_year": 2015},
+        "Hrw": {"min_year": 2015},
+        "Rescue": {"min_year": 2015},
+        "Iom": {"min_year": 2015},
+        "Undp": {"min_year": 2015},
+        "Caritas": {"min_year": 2015},
+        "Amel": {"min_year": 2015},
+        "Arabbarometer": {"min_year": 2015},
+        "Savethechildren": {"min_year": 2000}
+    }
+}
