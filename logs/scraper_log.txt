@@ -81,3 +81,6 @@
 2026-12-30 12:17:54 | Amel           | reviewed 13 of 13: 8 CHECK, 5 EXCLUDE
 2026-12-30 12:17:57 | Savethechildren | reviewed 3 of 3: 3 EXCLUDE
 2026-12-30 12:17:57 | REVIEW         | review finished - 2219 of 2219 new publications decided
+2026-12-30 12:28:45 | Reliefweb      | PDF download of 30: 26 saved, 3 not downloaded, 1 without a PDF
+2026-12-30 12:29:39 | Oecd           | PDF download of 2: 1 not downloaded, 1 saved
+2026-12-30 12:29:39 | PDFs           | download finished - 27 saved, 4 not downloaded, 1 without a PDF
