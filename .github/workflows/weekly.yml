@@ -6,12 +6,18 @@ on:
   workflow_dispatch:
     inputs:
       sources:
-        description: "Sources to run (blank = all in config.json), e.g. Who Hrw"
+        description: "Sources to scrape (blank = all in config.json), e.g. Who Hrw"
+        required: false
+        default: ""
+      since:
+        description: "Also filter and download older publications, from this day on (YYYY-MM-DD; blank = only new ones)"
         required: false
         default: ""
 
 permissions:
   contents: write
+
+concurrency: weekly             # never two runs at the same time: both would change the Excel files
 
 jobs:
   scrape:
@@ -29,12 +35,60 @@ jobs:
 
       - name: Run scrapers
         continue-on-error: true
-        run: xvfb-run -a python main.py ${{ github.event.inputs.sources }}
+        timeout-minutes: 180    # leaves time for the filter and the PDFs
+        env:
+          SOURCES: ${{ inputs.sources }}
+        run: xvfb-run -a python main.py $SOURCES
 
-      - name: Save results to the repo
-        run: |
+      - name: Filter the new publications with Claude
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SINCE: ${{ inputs.since }}
+        run: python review.py ${SINCE:+--since "$SINCE"}
+
+      # saved before the PDFs are downloaded, so a problem there never costs the publications or the decisions
+      - name: Save the publications and decisions to the repo
+        if: ${{ !cancelled() }}      # also when the filter failed
+        run: &save |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -A *.xlsx logs/ || true
           git diff --cached --quiet || git commit -m "Weekly health update $(date +%Y-%m-%d)"
+          git pull --rebase || { git rebase --abort; exit 1; }      # someone may have pushed during the run
           git push
+
+      - name: Download the PDFs of the KEEP publications
+        if: ${{ !cancelled() }}
+        run: xvfb-run -a python pdf_download.py
+
+      # private repo: under Releases, for good. Public repo: everybody could download them there, so they are
+      # kept with this run for 90 days instead
+      - name: Store the zip under Releases
+        id: release
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! ls zips/*.zip >/dev/null 2>&1; then echo "no PDFs this time"; exit 0; fi
+          if [ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)" != "true" ]; then
+            echo "artifact=yes" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          gh release create "pdfs-$(date +%Y-%m-%d)-run$GITHUB_RUN_NUMBER" zips/*.zip --title "Health PDFs $(date +%G-W%V)" \
+            --notes "The PDFs of the new publications marked KEEP, one folder per source."
+
+      - name: Store the zip with this run
+        id: artifact
+        if: ${{ !cancelled() && steps.release.outputs.artifact == 'yes' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: health-pdfs-run${{ github.run_number }}
+          path: zips/*.zip
+          retention-days: 90
+          compression-level: 0
+          if-no-files-found: error
+
+      # only once the zip is stored: without it the PDFs are not marked as downloaded, and the next run gets them again
+      - name: Save the PDF columns to the repo
+        if: ${{ !cancelled() && steps.release.outcome == 'success' && steps.artifact.outcome != 'failure' }}
+        run: *save

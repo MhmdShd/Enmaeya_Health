@@ -32,5 +32,17 @@
         "Amel": {"min_year": 2015},
         "Arabbarometer": {"min_year": 2015},
         "Savethechildren": {"min_year": 2000}
+    },
+    "review": {
+        "model": "claude-opus-5-6",
+        "effort": "medium",
+        "published_since": "2026-12-01",
+        "min_year": 2018,
+        "batch_size": 20,
+        "parallel": 4
+    },
+    "pdf_download": {
+        "folder": "zips",
+        "max_minutes": 90
     }
 }

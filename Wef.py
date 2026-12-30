@@ -13,7 +13,8 @@ from bs4 import BeautifulSoup
 from helpers import PagedList
 
 BASE = "https://www.weforum.org"
-DATE = re.compile(r"(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2},\s+\d{4}")
+MONTH = r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?"
+DATE = re.compile(rf"\d{{1,2}}\s+{MONTH}\s+\d{{4}}|{MONTH}\s+\d{{1,2}},\s+\d{{4}}")       # 30 Nov 2026, Nov 30, 2026
 
 
 class Wef(PagedList):
@@ -38,9 +39,11 @@ class Wef(PagedList):
                 date = m.group(0) if m else ""
             kind = art.select_one("div.wef-0 a, a[href*='/publications/series/']")
             pdf = art.select_one("a[href*='.pdf']")
-            out.append({"title": a.get_text(" ", strip=True), "link": urljoin(BASE, a["href"]), "date": date,
+            named = art.select_one(".content-card-xo__title-text")          # else the longest link text
+            out.append({"title": (named or a).get_text(" ", strip=True), "link": urljoin(BASE, a["href"]), "date": date,
                         "type": kind.get_text(" ", strip=True) if kind else "", "pdf": pdf["href"] if pdf else ""})
-        return out
+        # every page repeats a row of featured reports without a date; they are in the dated list as well
+        return [o for o in out if o["date"]] or out
 
 
 if __name__ == "__main__":

@@ -31,14 +31,13 @@ from datetime import datetime
 
 import pandas as pd
 from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
+from openpyxl.styles import PatternFill
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, BASE_DIR)
-from helpers import COLUMNS, join_values  # noqa: E402
+from helpers import COLUMNS, LinkSet, join_values, link_key  # noqa: E402
 
 DEFAULT_PARALLEL = 4
-# the files the old one-off scripts wrote; each source's first run starts from its old file
-#   source: (file, sheet, organization, {new column: old column}, series column or fixed series)
 # the files the old one-off scripts wrote; each source's first run starts from them
 #   source: [(file, sheet, organization, {new column: old column ("a|b" = first one filled)}, series column or "=fixed")]
 LEGACY = {
@@ -72,6 +71,7 @@ LEGACY = {
     "Worldbank": [("worldbank_health.xlsx", 0, "World Bank", {"Title": "title", "Link": "link", "Date": "date", "Authors": "authors",
                    "Description": "full_abstract|short_abstract"}, "=Open Knowledge Repository - Health")],
 }
+LEGACY_DATE = "2026-06-29"      # the day those files were made: "First Seen" of everything in them
 LOG_FILE = os.path.join(BASE_DIR, "logs", "scraper_log.txt")
 
 _print_lock, _log_lock = threading.Lock(), threading.Lock()
@@ -113,7 +113,7 @@ def excel_safe(v):
 
 
 def key_of(r):
-    return _clean(r.get('Link'))
+    return link_key(_clean(r.get('Link')))
 
 
 # ---------------------------------------------------------------- the source files
@@ -129,7 +129,6 @@ def legacy_rows(name):
         except Exception as e:
             print(f"   could not read the old file {fname}: {e}")
             continue
-        stamp = datetime.fromtimestamp(os.path.getmtime(path)).strftime("%Y-%m-%d")
         n = 0
         for r in df.to_dict("records"):
             new = {c: "" for c in COLUMNS}
@@ -143,7 +142,7 @@ def legacy_rows(name):
             new["Series"] = series[1:] if series.startswith("=") else (_clean(r.get(series)) or "Other")
             m = re.search(r"\b(19|20)\d{2}\b", new["Date"])
             new["Year"] = m.group(0) if m else ""
-            new["First Seen"] = new["Last Seen"] = stamp
+            new["First Seen"] = new["Last Seen"] = LEGACY_DATE
             out.append(new)
             n += 1
         print(f"   {name}: starting from the old file {fname} ({n} rows)")
@@ -162,15 +161,45 @@ def load_existing(name, output_dir):
         if not _clean(r.get("Link")):
             continue
         k = key_of(r)
-        if k in rows:
-            rows[k]["Country / Region"] = join_values(rows[k].get("Country / Region"), r.get("Country / Region"))
+        if k in rows:                   # the same publication twice (http and https): keep one row
+            one = rows[k]
+            seen = [d for d in (one.get("First Seen"), r.get("First Seen")) if d]
+            last = [d for d in (one.get("Last Seen"), r.get("Last Seen")) if d]
+            one["Country / Region"] = join_values(one.get("Country / Region"), r.get("Country / Region"))
+            for c, v in r.items():
+                if v and not one.get(c):
+                    one[c] = v
+            one["First Seen"], one["Last Seen"] = min(seen, default=""), max(last, default="")
         else:
             rows[k] = r
     return rows
 
 
+def write_excel(df, path):
+    """Write one source's sheet; the rows a person has to check ("Decision" = CHECK, see review.py) in yellow."""
+    df = df.apply(lambda col: col.map(excel_safe))
+    folder, name = os.path.split(path)
+    tmp = os.path.join(folder, f"~tmp_{name}")
+    with pd.ExcelWriter(tmp, engine="openpyxl") as writer:
+        df.to_excel(writer, index=False)
+        if "Decision" in df.columns:
+            sheet = next(iter(writer.sheets.values()))
+            yellow = PatternFill("solid", start_color="FFFF00")
+            for n, decision in enumerate(df["Decision"], start=2):
+                if str(decision).strip().upper() == "CHECK":
+                    for cell in sheet[n]:
+                        cell.fill = yellow
+    try:
+        os.replace(tmp, path)
+    except PermissionError:
+        path = os.path.join(folder, f"{name[:-5]}_UNSAVED_{datetime.now():%Y-%m-%d_%H-%M}.xlsx")
+        os.replace(tmp, path)
+        print(f"   !! {name} is open in Excel - saved to {os.path.basename(path)} instead")
+    return path
+
+
 def known_urls(name, output_dir):
-    return {r["Link"] for r in load_existing(name, output_dir).values()}
+    return LinkSet(r["Link"] for r in load_existing(name, output_dir).values())
 
 
 def save_merged(items, name, output_dir):
@@ -199,17 +228,8 @@ def save_merged(items, name, output_dir):
     df = pd.DataFrame(list(rows.values()))
     df = df.reindex(columns=order + [c for c in df.columns if c not in order]).fillna("")
     df = df.sort_values(["Year", "Date", "First Seen"], ascending=False, kind="stable")
-    df = df.apply(lambda col: col.map(excel_safe))
     os.makedirs(output_dir, exist_ok=True)
-    path = os.path.join(output_dir, f"{name}.xlsx")
-    tmp = os.path.join(output_dir, f"~tmp_{name}.xlsx")
-    df.to_excel(tmp, index=False)
-    try:
-        os.replace(tmp, path)
-    except PermissionError:
-        path = os.path.join(output_dir, f"{name}_UNSAVED_{datetime.now():%Y-%m-%d_%H-%M}.xlsx")
-        os.replace(tmp, path)
-        print(f"   !! {name}.xlsx is open in Excel - saved to {os.path.basename(path)} instead")
+    path = write_excel(df, os.path.join(output_dir, f"{name}.xlsx"))
     return path, new
 
 

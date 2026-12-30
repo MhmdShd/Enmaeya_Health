@@ -9,6 +9,8 @@ old_scripts/
 
 *_pdfs/
 *.pdf
+zips/
+*.zip
 pdf_downloaders/*/
 emphanet_reports/
 all_links_debug.csv
