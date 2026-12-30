@@ -6,6 +6,7 @@ Shared helpers for the health scrapers (one place, so every scraper behaves the 
 - polite_sleep()         a random pause, so page loads don't look like a robot
 - year_of() / recent()   the year in a date text, and "is it from MIN_YEAR on?"
 - row()                  one publication in the standard columns
+- LinkSet / link_key()   recognise a link we already have, also when only http/https differs
 - reached_known()        stop paging once 2 pages in a row hold only publications we already have
 - Fetcher                plain requests first; when a site refuses them, the same page through Chrome
 
@@ -143,6 +144,23 @@ def row(org, series, title, link, date="", source_page="", doc_type="", pdf="", 
     }
 
 
+def link_key(link):
+    """The same page gets the same key: http and https, capitals in the site's name and a slash at the
+    end make no difference. Only for comparing; the Excel files keep the links as they are."""
+    m = re.match(r"https?://([^/?#]+)(.*)$", str(link or "").strip(), re.I | re.S)
+    return f"https://{m.group(1).lower()}{m.group(2).rstrip('/')}" if m else str(link or "").strip()
+
+
+class LinkSet(set):
+    """A set of links that compares them by link_key()."""
+
+    def __init__(self, links=()):
+        super().__init__(link_key(u) for u in links)
+
+    def __contains__(self, link):
+        return super().__contains__(link_key(link))
+
+
 def known(scraper, link):
     return link in (getattr(scraper, "known_urls", None) or set())
 
@@ -166,7 +184,8 @@ def reached_known(scraper, page_rows):
 # ------------------------------------------------------------------ pages
 class Fetcher:
     """get(url) -> page HTML.  Uses requests; if the site refuses (403 / bot page), switches to
-    Chrome for the rest of the run.  Call close() at the end (the scrapers do it in finally)."""
+    Chrome for the rest of the run.  Call close() at the end (the scrapers do it in finally).
+    self.url is the address of the last page, after redirects."""
 
     def __init__(self, scraper, delay=1.5):
         import requests
@@ -175,6 +194,7 @@ class Fetcher:
         self.session = requests.Session()
         self.session.headers.update(HEADERS)
         self.use_browser = False
+        self.url = ""
 
     def get(self, url, params=None, need=None):
         """need: a CSS selector the page must contain; when plain requests get a page without it
@@ -189,6 +209,7 @@ class Fetcher:
                 if not check_block_response(r):
                     r.raise_for_status()
                     if not need or BeautifulSoup(r.text, "html.parser").select_one(need):
+                        self.url = r.url
                         return r.text
                     print("  the list is drawn by JavaScript - switching to Chrome")
                 else:
@@ -209,6 +230,7 @@ class Fetcher:
                 if self.scraper.driver.find_elements("css selector", need):
                     break
                 time.sleep(1)
+        self.url = self.scraper.driver.current_url
         return self.scraper.driver.page_source
 
     def close(self):
