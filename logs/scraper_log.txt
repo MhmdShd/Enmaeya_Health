@@ -13,3 +13,14 @@
 2026-12-30 10:43:00 | Worldbank      | scraper finished in 0.9 min -> Worldbank.xlsx
 2026-12-30 10:43:00 | Iom            | started
 2026-12-30 10:43:06 | Who            | stopped by user - 100 new links collected (partial save)
+2026-12-30 10:46:53 | RUN            | run started - 2 sources, 4 at a time
+2026-12-30 10:46:53 | Who            | started
+2026-12-30 10:46:53 | Worldbank      | started
+2026-12-30 10:47:20 | Worldbank      | 200 found, 0 new links collected
+2026-12-30 10:47:20 | Worldbank      | scraper finished in 0.5 min -> Worldbank.xlsx
+2026-12-30 11:18:37 | Who            | 5523 found, 5423 new links collected
+2026-12-30 11:18:37 | Who            | scraper finished in 31.7 min -> Who.xlsx
+2026-12-30 11:18:37 | RUN            | run finished - 5723 found, 5423 new links collected
+2026-12-30 11:18:48 | Who            | reviewed 16 of 16: 9 KEEP, 4 CHECK, 3 EXCLUDE
+2026-12-30 11:18:51 | Unescwa        | reviewed 2 of 2: 1 MOVE TO ECONOMICS, 1 EXCLUDE
+2026-12-30 11:18:51 | REVIEW         | review finished - 18 of 18 new publications decided
